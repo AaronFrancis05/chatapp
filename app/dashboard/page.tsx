@@ -1,483 +1,419 @@
 "use client";
 
-import { useState } from "react";
 import {
-  TrendingUp,
-  TrendingDown,
-  DollarSign,
-  CreditCard,
   Activity,
-  Users,
-  HelpCircle,
-  Search,
-  Download,
+  ArrowUpRight,
+  Bot,
+  Clock3,
   Filter,
-  MoreHorizontal,
-  Globe,
-  Mail,
-  Share2,
+  MessageSquare,
+  Search,
+  Sparkles,
+  TrendingUp,
+  Zap,
 } from "lucide-react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { LogoutButton } from "@/components/auth/logout-button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { LogoutButton } from "@/components/auth/logout-button";
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
-const stats = [
+const overviewStats = [
   {
-    title: "Total Sales",
-    value: "$18,200",
-    change: "+10.2%",
-    trend: "up",
-    description: "vs last month",
+    title: "Active conversations",
+    value: "1,284",
+    change: "+12.4%",
+    description: "More chat activity this week",
+    icon: MessageSquare,
   },
   {
-    title: "Operating Expenses",
-    value: "$18,200",
-    change: "-5.75%",
-    trend: "down",
-    description: "vs last month",
+    title: "AI responses generated",
+    value: "8,942",
+    change: "+18.2%",
+    description: "Assistant output across the workspace",
+    icon: Bot,
   },
   {
-    title: "Gross Profit",
-    value: "$18,200",
-    change: "+8.65%",
-    trend: "up",
-    description: "vs last month",
+    title: "Resolved tasks",
+    value: "326",
+    change: "+7.8%",
+    description: "Workflow completions this month",
+    icon: Zap,
+  },
+  {
+    title: "Team productivity",
+    value: "94%",
+    change: "+4.1%",
+    description: "Average efficiency score",
+    icon: TrendingUp,
   },
 ];
 
-const sourceData = [
-  { name: "Website", value: 5846, percentage: 65, color: "bg-primary" },
-  { name: "Social Media", value: 2490, percentage: 20, color: "bg-blue-400" },
-  { name: "Email", value: 1857, percentage: 10, color: "bg-violet-400" },
-  { name: "Referral", value: 1245, percentage: 5, color: "bg-orange-400" },
+const quickActions = [
+  "Create new conversation",
+  "Summarize recent activity",
+  "Draft a smart reply",
+  "Generate project ideas",
 ];
 
-const revenueData = [
-  { month: "Jan", revenue: 8000 },
-  { month: "Feb", revenue: 12000 },
-  { month: "Mar", revenue: 15000 },
-  { month: "April", revenue: 18000 },
-  { month: "May", revenue: 28000 },
-  { month: "Jun", revenue: 22000 },
-  { month: "July", revenue: 19000 },
-  { month: "Aug", revenue: 16000 },
-  { month: "Sep", revenue: 14000 },
+const recentActivity = [
+  {
+    title: "Weekly summary generated",
+    time: "2 min ago",
+    status: "completed",
+  },
+  {
+    title: "New team conversation started",
+    time: "18 min ago",
+    status: "live",
+  },
+  {
+    title: "Content draft prepared by AI",
+    time: "1 hour ago",
+    status: "completed",
+  },
+  {
+    title: "Project notes organized",
+    time: "3 hours ago",
+    status: "review",
+  },
 ];
 
-const salesData = [
+const topConversations = [
   {
-    id: 1,
-    dealName: "Bargain Bonanza",
-    company: "Amazon.com, Inc",
-    companyLogo: "A",
-    price: "$850,000.00",
-    dateCreated: "Mon, 12 April 2025",
-    owner: "Jenny Wilson",
-    ownerAvatar: "JW",
-    stage: "New",
+    title: "Product launch planning",
+    messages: 124,
+    owner: "JW",
+    mood: "High engagement",
   },
   {
-    id: 2,
-    dealName: "Discount Delights",
-    company: "Xiaomi Corporation",
-    companyLogo: "X",
-    price: "$990,000.00",
-    dateCreated: "Mon, 11 April 2025",
-    owner: "Leslie Alexander",
-    ownerAvatar: "LA",
-    stage: "New",
+    title: "Customer support assistant",
+    messages: 98,
+    owner: "AB",
+    mood: "Stable",
   },
   {
-    id: 3,
-    dealName: "Price Slayers",
-    company: "Apple, Inc",
-    companyLogo: "A",
-    price: "$450,000.00",
-    dateCreated: "Mon, 11 April 2025",
-    owner: "Cody Fisher",
-    ownerAvatar: "CF",
-    stage: "New",
+    title: "Marketing content generation",
+    messages: 87,
+    owner: "CD",
+    mood: "Growing",
   },
+];
+
+const usageBreakdown = [
+  { label: "Smart replies", value: 82 },
+  { label: "Summaries", value: 68 },
+  { label: "Task support", value: 54 },
+  { label: "Collaboration tools", value: 73 },
 ];
 
 export default function DashboardPage() {
-  const [selectedTab, setSelectedTab] = useState("overview");
-  const maxRevenue = Math.max(...revenueData.map((d) => d.revenue));
-
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Header */}
-      <header className="flex h-16 items-center justify-between border-b bg-background px-6">
-        <div className="flex items-center gap-4">
-          <SidebarTrigger className="-ml-2" />
-          <Separator orientation="vertical" className="h-6" />
-          <h1 className="text-xl font-semibold">Dashboard</h1>
-        </div>
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon">
-            <HelpCircle className="h-5 w-5 text-muted-foreground" />
-          </Button>
-          <Button variant="ghost" size="icon">
-            <Search className="h-5 w-5 text-muted-foreground" />
-          </Button>
-          <div className="flex -space-x-2">
-            <Avatar className="h-8 w-8 border-2 border-background">
-              <AvatarFallback className="bg-orange-100 text-orange-600 text-xs">
-                JD
-              </AvatarFallback>
-            </Avatar>
-            <Avatar className="h-8 w-8 border-2 border-background">
-              <AvatarFallback className="bg-blue-100 text-blue-600 text-xs">
-                AB
-              </AvatarFallback>
-            </Avatar>
-            <Avatar className="h-8 w-8 border-2 border-background">
-              <AvatarFallback className="bg-green-100 text-green-600 text-xs">
-                CD
-              </AvatarFallback>
-            </Avatar>
-          </div>
-          <LogoutButton variant="outline" size="sm" />
-        </div>
-      </header>
+      <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(168,85,247,0.10),_transparent_30%),linear-gradient(to_bottom_right,_#faf5ff,_#f8fafc,_#ffffff)]">
+        <header className="sticky top-0 z-30 border-b border-purple-100 bg-white/70 backdrop-blur-xl">
+          <div className="flex h-16 items-center justify-between px-6">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger className="-ml-2 rounded-xl text-zinc-600 hover:bg-purple-50 hover:text-purple-700" />
+              <Separator orientation="vertical" className="h-6 bg-purple-100" />
+              <div>
+                <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
+                  Dashboard
+                </h1>
+                <p className="text-xs text-zinc-500">
+                  Your AI workspace at a glance
+                </p>
+              </div>
+            </div>
 
-      {/* Main Content */}
-      <main className="flex-1 p-6 space-y-6">
-        {/* Tabs */}
-        <div className="flex items-center justify-between">
-          <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-            <TabsList className="bg-muted/50">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="sales">Sales</TabsTrigger>
-              <TabsTrigger value="order">Order</TabsTrigger>
-              <TabsTrigger value="report">Report</TabsTrigger>
-            </TabsList>
-          </Tabs>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm">
-              <Filter className="h-4 w-4 mr-2" />
-              Filter
-            </Button>
-            <Button size="sm" className="bg-orange-500 hover:bg-orange-600">
-              <Download className="h-4 w-4 mr-2" />
-              Export
-            </Button>
-          </div>
-        </div>
+            <div className="flex items-center gap-3">
+              <div className="relative hidden md:block">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                <Input
+                    placeholder="Search conversations, activity, projects..."
+                    className="h-10 w-[320px] rounded-xl border-purple-100 bg-white pl-9 shadow-sm"
+                />
+              </div>
 
-        {/* Stats Cards */}
-        <div className="grid gap-4 md:grid-cols-3">
-          {stats.map((stat) => (
-            <Card key={stat.title} className="bg-background">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
+              <Button
+                  variant="outline"
+                  size="sm"
+                  className="hidden rounded-xl border-purple-200 bg-white hover:bg-purple-50 md:inline-flex"
+              >
+                <Filter className="mr-2 h-4 w-4" />
+                Filter
+              </Button>
+
+              <LogoutButton variant="outline" size="sm" />
+            </div>
+          </div>
+        </header>
+
+        <main className="space-y-8 p-6">
+          <section className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+            <Card className="overflow-hidden rounded-[2rem] border border-purple-100 bg-white/80 shadow-xl shadow-purple-100/40 backdrop-blur">
+              <CardContent className="p-0">
+                <div className="grid gap-10 px-8 py-8 lg:grid-cols-[1.2fr_0.8fr]">
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground">
-                      {stat.title}
+                    <Badge className="rounded-full bg-purple-100 px-3 py-1 text-purple-700 hover:bg-purple-100">
+                      AI workspace
+                    </Badge>
+
+                    <h2 className="mt-5 max-w-2xl text-3xl font-bold tracking-tight text-zinc-900">
+                      Welcome back — here’s what Chattie has been doing for your team.
+                    </h2>
+
+                    <p className="mt-4 max-w-2xl text-sm leading-7 text-zinc-600">
+                      Track conversation activity, productivity insights, and AI usage
+                      across your workspace in one clean dashboard.
                     </p>
-                    <div className="flex items-center gap-3 mt-2">
-                      <p className="text-2xl font-bold">{stat.value}</p>
-                      <div className="flex items-center gap-1">
-                        <div className="flex gap-0.5">
-                          {[1, 2, 3, 4, 5].map((i) => (
-                            <div
-                              key={i}
-                              className={`w-1 rounded-full ${
-                                i <= 3 ? "bg-primary" : "bg-muted"
-                              }`}
-                              style={{ height: `${8 + i * 3}px` }}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 mt-2">
-                      <Badge
-                        variant="secondary"
-                        className={`text-xs ${
-                          stat.trend === "up"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-red-100 text-red-700"
-                        }`}
+
+                    <div className="mt-8 flex flex-wrap gap-3">
+                      <Button className="rounded-xl bg-purple-600 text-white hover:bg-purple-700">
+                        Start new chat
+                      </Button>
+                      <Button
+                          variant="outline"
+                          className="rounded-xl border-purple-200 bg-white hover:bg-purple-50"
                       >
-                        {stat.trend === "up" ? (
-                          <TrendingUp className="h-3 w-3 mr-1" />
-                        ) : (
-                          <TrendingDown className="h-3 w-3 mr-1" />
-                        )}
-                        {stat.change}
-                      </Badge>
-                      <span className="text-xs text-muted-foreground">
-                        {stat.description}
-                      </span>
+                        View reports
+                      </Button>
+                    </div>
+
+                    <div className="mt-8 flex flex-wrap items-center gap-3">
+                      {quickActions.map((action) => (
+                          <div
+                              key={action}
+                              className="rounded-full border border-purple-100 bg-purple-50/70 px-4 py-2 text-xs font-medium text-purple-700"
+                          >
+                            {action}
+                          </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="relative">
+                    <div className="absolute -left-4 top-10 h-20 w-20 rounded-full bg-purple-300/30 blur-2xl" />
+                    <div className="absolute right-0 top-0 h-24 w-24 rounded-full bg-fuchsia-300/25 blur-2xl" />
+
+                    <div className="relative overflow-hidden rounded-[1.75rem] border border-purple-100 bg-zinc-950">
+                      <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
+                          <span className="h-2.5 w-2.5 rounded-full bg-yellow-400" />
+                          <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
+                        </div>
+                        <span className="text-xs text-zinc-400">Live assistant</span>
+                      </div>
+
+                      <Image
+                          src="/assets/hero/robot.jpg"
+                          alt="AI workspace preview"
+                          width={900}
+                          height={700}
+                          className="h-72 w-full object-cover"
+                          priority
+                      />
+
+                      <div className="border-t border-white/10 bg-black/50 px-4 py-4">
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm font-medium text-white">
+                            “Summarize today’s team progress.”
+                          </p>
+                          <Sparkles className="h-4 w-4 text-purple-300" />
+                        </div>
+                        <p className="mt-2 text-xs leading-5 text-zinc-300">
+                          AI summary ready with key highlights, next steps, and open items.
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
               </CardContent>
             </Card>
-          ))}
-        </div>
 
-        {/* Charts Row */}
-        <div className="grid gap-4 lg:grid-cols-5">
-          {/* Revenue Forecast */}
-          <Card className="lg:col-span-3 bg-background">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <div>
-                <CardTitle className="text-base font-semibold">
-                  Revenue Forecast
+            <Card className="rounded-[2rem] border border-purple-100 bg-white/80 shadow-xl shadow-purple-100/30">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold text-zinc-900">
+                  Recent activity
                 </CardTitle>
-              </div>
-              <div className="flex items-center gap-2">
-                <Select defaultValue="monthly">
-                  <SelectTrigger className="w-[100px] h-8 text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="daily">Daily</SelectItem>
-                    <SelectItem value="weekly">Weekly</SelectItem>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select defaultValue="contacts">
-                  <SelectTrigger className="w-[100px] h-8 text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="contacts">Contacts</SelectItem>
-                    <SelectItem value="leads">Leads</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="h-[250px] flex items-end gap-2">
-                {revenueData.map((data, index) => (
-                  <div key={data.month} className="flex-1 flex flex-col items-center gap-2">
+                <CardDescription className="text-zinc-500">
+                  What’s happening in your workspace right now
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {recentActivity.map((item) => (
                     <div
-                      className={`w-full rounded-t-md transition-all ${
-                        index === 4
-                          ? "bg-primary"
-                          : "bg-muted hover:bg-muted-foreground/20"
-                      }`}
-                      style={{
-                        height: `${(data.revenue / maxRevenue) * 180}px`,
-                      }}
-                    />
-                    <span className="text-xs text-muted-foreground">
-                      {data.month}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <div className="flex items-center justify-center gap-6 mt-4 pt-4 border-t">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-primary" />
-                  <span className="text-xs text-muted-foreground">
-                    Sales revenue
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-muted" />
-                  <span className="text-xs text-muted-foreground">
-                    Sales revenue
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-muted-foreground/30" />
-                  <span className="text-xs text-muted-foreground">
-                    Sales revenue
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Source */}
-          <Card className="lg:col-span-2 bg-background">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <div>
-                <CardTitle className="text-base font-semibold">Source</CardTitle>
-              </div>
-              <Select defaultValue="contacts">
-                <SelectTrigger className="w-[100px] h-8 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="contacts">Contacts</SelectItem>
-                  <SelectItem value="leads">Leads</SelectItem>
-                </SelectContent>
-              </Select>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-4 mb-6">
-                <div>
-                  <p className="text-3xl font-bold">12,450</p>
-                  <p className="text-sm text-muted-foreground">Total source</p>
-                </div>
-                <div className="flex gap-1 flex-1">
-                  {sourceData.map((source) => (
-                    <div
-                      key={source.name}
-                      className={`h-8 rounded ${source.color}`}
-                      style={{ width: `${source.percentage}%` }}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div className="space-y-4">
-                {sourceData.map((source) => (
-                  <div key={source.name} className="flex items-center gap-3">
-                    <div className="flex items-center gap-2 flex-1">
-                      {source.name === "Website" && (
-                        <Globe className="h-4 w-4 text-muted-foreground" />
-                      )}
-                      {source.name === "Social Media" && (
-                        <Share2 className="h-4 w-4 text-muted-foreground" />
-                      )}
-                      {source.name === "Email" && (
-                        <Mail className="h-4 w-4 text-muted-foreground" />
-                      )}
-                      {source.name === "Referral" && (
-                        <Users className="h-4 w-4 text-muted-foreground" />
-                      )}
-                      <span className="text-sm">{source.name}</span>
-                    </div>
-                    <span className="text-sm font-medium">
-                      {source.value.toLocaleString()}
-                    </span>
-                    <span className="text-sm text-muted-foreground w-10">
-                      {source.percentage}%
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <Button variant="outline" className="w-full mt-4" size="sm">
-                View Details
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Table */}
-        <Card className="bg-background">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-base font-semibold">
-              Table Data Sales
-            </CardTitle>
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search data"
-                  className="pl-8 h-9 w-[200px]"
-                />
-              </div>
-              <Button variant="outline" size="sm">
-                Sort by
-              </Button>
-              <Button variant="outline" size="sm">
-                <Filter className="h-4 w-4 mr-2" />
-                Filter
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[40px]">
-                    <Checkbox />
-                  </TableHead>
-                  <TableHead>Deal name</TableHead>
-                  <TableHead>Company</TableHead>
-                  <TableHead>Price</TableHead>
-                  <TableHead>Date created</TableHead>
-                  <TableHead>Owner</TableHead>
-                  <TableHead>Stage</TableHead>
-                  <TableHead className="w-[40px]"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {salesData.map((sale) => (
-                  <TableRow key={sale.id}>
-                    <TableCell>
-                      <Checkbox />
-                    </TableCell>
-                    <TableCell className="font-medium">
-                      {sale.dealName}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Avatar className="h-6 w-6">
-                          <AvatarFallback className="text-xs bg-muted">
-                            {sale.companyLogo}
-                          </AvatarFallback>
-                        </Avatar>
-                        {sale.company}
+                        key={item.title}
+                        className="flex items-start justify-between rounded-2xl border border-zinc-100 bg-zinc-50/70 p-4"
+                    >
+                      <div className="flex gap-3">
+                        <div className="mt-1 rounded-xl bg-purple-100 p-2 text-purple-700">
+                          <Activity className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold text-zinc-900">
+                            {item.title}
+                          </p>
+                          <div className="mt-1 flex items-center gap-2 text-xs text-zinc-500">
+                            <Clock3 className="h-3.5 w-3.5" />
+                            {item.time}
+                          </div>
+                        </div>
                       </div>
-                    </TableCell>
-                    <TableCell>{sale.price}</TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {sale.dateCreated}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Avatar className="h-6 w-6">
-                          <AvatarFallback className="text-xs bg-primary/10 text-primary">
-                            {sale.ownerAvatar}
-                          </AvatarFallback>
-                        </Avatar>
-                        {sale.owner}
-                      </div>
-                    </TableCell>
-                    <TableCell>
+
                       <Badge
-                        variant="secondary"
-                        className="bg-blue-100 text-blue-700"
+                          className={
+                            item.status === "completed"
+                                ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100"
+                                : item.status === "live"
+                                    ? "bg-purple-100 text-purple-700 hover:bg-purple-100"
+                                    : "bg-amber-100 text-amber-700 hover:bg-amber-100"
+                          }
                       >
-                        {sale.stage}
+                        {item.status}
                       </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                    </div>
                 ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      </main>
-    </div>
+              </CardContent>
+            </Card>
+          </section>
+
+          <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            {overviewStats.map((item) => (
+                <Card
+                    key={item.title}
+                    className="rounded-[1.75rem] border border-purple-100 bg-white/80 shadow-md shadow-purple-100/20"
+                >
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between">
+                      <div className="rounded-2xl bg-purple-100 p-3 text-purple-700">
+                        <item.icon className="h-5 w-5" />
+                      </div>
+                      <div className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        {item.change}
+                      </div>
+                    </div>
+
+                    <p className="mt-5 text-sm font-medium text-zinc-500">
+                      {item.title}
+                    </p>
+                    <h3 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900">
+                      {item.value}
+                    </h3>
+                    <p className="mt-2 text-xs leading-5 text-zinc-500">
+                      {item.description}
+                    </p>
+                  </CardContent>
+                </Card>
+            ))}
+          </section>
+
+          <section className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+            <Card className="rounded-[2rem] border border-purple-100 bg-white/80 shadow-md shadow-purple-100/20">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="text-lg font-semibold text-zinc-900">
+                    Top conversations
+                  </CardTitle>
+                  <CardDescription className="text-zinc-500">
+                    Your most active spaces this week
+                  </CardDescription>
+                </div>
+                <Button
+                    variant="outline"
+                    className="rounded-xl border-purple-200 bg-white hover:bg-purple-50"
+                >
+                  View all
+                </Button>
+              </CardHeader>
+
+              <CardContent className="space-y-4">
+                {topConversations.map((conversation) => (
+                    <div
+                        key={conversation.title}
+                        className="flex items-center justify-between rounded-2xl border border-zinc-100 bg-zinc-50/60 p-4"
+                    >
+                      <div className="flex items-center gap-4">
+                        <Avatar className="h-11 w-11">
+                          <AvatarFallback className="bg-purple-100 font-semibold text-purple-700">
+                            {conversation.owner}
+                          </AvatarFallback>
+                        </Avatar>
+
+                        <div>
+                          <p className="text-sm font-semibold text-zinc-900">
+                            {conversation.title}
+                          </p>
+                          <p className="text-xs text-zinc-500">
+                            {conversation.messages} messages • {conversation.mood}
+                          </p>
+                        </div>
+                      </div>
+
+                      <Button
+                          variant="ghost"
+                          className="rounded-xl text-purple-700 hover:bg-purple-50 hover:text-purple-700"
+                      >
+                        Open
+                      </Button>
+                    </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-[2rem] border border-purple-100 bg-white/80 shadow-md shadow-purple-100/20">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold text-zinc-900">
+                  Feature usage
+                </CardTitle>
+                <CardDescription className="text-zinc-500">
+                  How your team is using Chattie
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="space-y-5">
+                {usageBreakdown.map((item) => (
+                    <div key={item.label}>
+                      <div className="mb-2 flex items-center justify-between text-sm">
+                        <span className="font-medium text-zinc-700">{item.label}</span>
+                        <span className="text-zinc-500">{item.value}%</span>
+                      </div>
+                      <div className="h-3 overflow-hidden rounded-full bg-purple-100/70">
+                        <div
+                            className="h-full rounded-full bg-purple-600"
+                            style={{ width: `${item.value}%` }}
+                        />
+                      </div>
+                    </div>
+                ))}
+
+                <div className="rounded-2xl border border-purple-100 bg-[linear-gradient(135deg,_rgba(168,85,247,0.08),_rgba(255,255,255,0.95))] p-4">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-purple-600" />
+                    <p className="text-sm font-semibold text-zinc-900">
+                      AI recommendation
+                    </p>
+                  </div>
+                  <p className="mt-2 text-xs leading-6 text-zinc-600">
+                    Your team is highly engaged with smart replies. Consider enabling
+                    workflow automations to boost task completion even further.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </section>
+        </main>
+      </div>
   );
 }

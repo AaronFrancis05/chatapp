@@ -1,5 +1,5 @@
 'use client'
-
+import Image from "next/image";
 import { useState } from 'react'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
@@ -20,6 +20,7 @@ import { authClient } from '@/lib/auth-client'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Eye, EyeOff } from 'lucide-react'
+
 
 export function SignIn() {
   const router = useRouter()
@@ -76,9 +77,10 @@ export function SignIn() {
       <div className="bg-card m-auto h-fit w-full max-w-md rounded-lg border p-0.5 shadow-md">
         <div className="p-8 pb-6">
           <Link href="/" aria-label="go home">
-            <AppLogoIcon className="h-10 fill-current text-black sm:h-12" />
+            {/*<AppLogoIcon className="h-10 fill-current text-black sm:h-12" />*/}
+            <Image src={'/images/zap.svg'} width={50} height={50} alt='logo'  className={"h-10 fill-current text-black sm:h-12"}/>
           </Link>
-          <h1 className="mb-1 mt-4 text-xl font-semibold">Sign in to Tailark</h1>
+          <h1 className="mb-1 mt-4 text-xl font-semibold">Sign in to Chattie</h1>
           <p className="text-sm text-muted-foreground">Welcome back! Sign in to continue</p>
 
           <div className="mt-6 grid grid-cols-2 gap-3">

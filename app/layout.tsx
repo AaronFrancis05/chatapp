@@ -1,26 +1,36 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
-import { Toaster } from "sonner";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/dashboard/app-sidebar";
 
-const inter = Inter({ subsets: ["latin"] });
+export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "My App",
-  description: "My application with Better Auth",
-};
+export default async function DashboardLayout({
+                                                  children,
+                                              }: {
+    children: React.ReactNode;
+}) {
+    const session = await auth.api.getSession({
+        headers: await headers(),
+    });
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en">
-      <body className={inter.className}>
-        {children}
-        <Toaster richColors />
-      </body>
-    </html>
-  );
+    if (!session) {
+        redirect("/auth/sign-in");
+    }
+
+    return (
+        <SidebarProvider>
+            <AppSidebar
+                user={{
+                    name: session.user.name,
+                    email: session.user.email,
+                    image: session.user.image,
+                }}
+            />
+            <SidebarInset className="bg-transparent">
+                {children}
+            </SidebarInset>
+        </SidebarProvider>
+    );
 }
