@@ -31,7 +31,7 @@ export default function Home() {
 
                     <nav className="hidden items-center gap-8 md:flex">
                         {navigation
-                            .filter((item) => !item.onlyMobile)
+                            .filter((item) => !("onlyMobile" in item && item.onlyMobile))
                             .map((item) => (
                                 <Link
                                     key={item.id}
